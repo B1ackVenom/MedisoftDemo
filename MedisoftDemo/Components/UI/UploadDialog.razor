@@ -1,0 +1,85 @@
+﻿@inject MedisoftDemo.Services.ScanningManager ScanningManager
+@inject MudBlazor.ISnackbar Snackbar
+
+<MudDialog Class="tui-dialog-panel">
+    <DialogContent>
+        <div class="med-dialog-header">Ingest Diagnostic Document Source</div>
+
+        <div class="p-4">
+            <div class="d-flex flex-column align-items-center justify-content-center p-5 position-relative"
+                 style="border: 2px dashed var(--med-border); border-radius: 8px; background-color: var(--med-surface-light);">
+
+                <InputFile OnChange="FileUploaded" id="file-uploader-embedded" style="display:none;" accept="image/*" />
+
+                <span class="mb-3" style="font-size: 2.5rem; color: var(--med-text-muted);">📥</span>
+
+                <label for="file-uploader-embedded" class="med-btn med-btn-primary" style="cursor: pointer;">
+                    Select Medicine Image
+                </label>
+
+                @if (_file != null)
+                {
+                    <div class="mt-3 text-center" style="font-size: 0.875rem; color: var(--med-success); font-weight: 500;">
+                        Ready: @_file.Name (_file.Size bytes)
+                    </div>
+                }
+            </div>
+
+            @if (_isProcessing)
+            {
+                <div class="text-center mt-3" style="color: var(--med-warning); font-weight: 600; font-size: 0.875rem;">
+                    Executing Core Extraction... Running Cross-Table Lookups
+                </div>
+            }
+        </div>
+    </DialogContent>
+
+    <DialogActions>
+        <div class="px-4 pb-4 d-flex gap-2 justify-content-end w-100">
+            <button class="med-btn med-btn-primary" @onclick="ExecuteOcrPipeline" disabled="@(_file == null || _isProcessing)">
+                Process File
+            </button>
+            <button class="med-btn" @onclick="Cancel" disabled="@_isProcessing">
+                Cancel
+            </button>
+        </div>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    // FIX: Updated type mapping configuration reference to use IMudDialogInstance
+    [CascadingParameter] MudBlazor.IMudDialogInstance MudDialog { get; set; } = default!;
+
+    private IBrowserFile? _file;
+    private bool _isProcessing = false;
+
+    private void FileUploaded(InputFileChangeEventArgs e)
+    {
+        _file = e.File;
+    }
+
+    private async Task ExecuteOcrPipeline()
+    {
+        if (_file == null) return;
+        try
+        {
+            _isProcessing = true;
+            StateHasChanged();
+
+            using var stream = _file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
+            await ScanningManager.ProcessImageStreamAsync(stream, _file.Name);
+
+            MudDialog.Close(MudBlazor.DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Pipeline Execution Interrupted: {ex.Message}", MudBlazor.Severity.Error);
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

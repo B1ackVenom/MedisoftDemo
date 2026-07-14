@@ -1,0 +1,48 @@
+﻿@inject MudBlazor.IDialogService DialogService
+@inject MedisoftDemo.Services.UIStateService StateService
+
+<div class="tui-toolbar">
+    <button class="tui-btn" @onclick="OpenScanDialog">
+        📷 Scan Medicine
+    </button>
+
+    <button class="tui-btn" @onclick="OpenUploadDialog">
+        📁 Upload Image
+    </button>
+
+    <button class="tui-btn" @onclick="TriggerRefresh">
+        🔄 Refresh
+    </button>
+
+    <button class="tui-btn" @onclick="TriggerExport">
+        📥 Export
+    </button>
+
+    <input type="text" class="tui-search-box" placeholder="Search..." />
+</div>
+
+@code {
+    // Converted to async Task to support modern MudBlazor dialog execution engines
+    private async Task OpenScanDialog()
+    {
+        var options = new MudBlazor.DialogOptions { BackgroundClass = "tui-dialog-blur", NoHeader = true };
+        await DialogService.ShowAsync<ScanDialog>(string.Empty, options);
+    }
+
+    // Converted to async Task to support modern MudBlazor dialog execution engines
+    private async Task OpenUploadDialog()
+    {
+        var options = new MudBlazor.DialogOptions { BackgroundClass = "tui-dialog-blur", NoHeader = true };
+        await DialogService.ShowAsync<UploadDialog>(string.Empty, options);
+    }
+
+    private void TriggerRefresh()
+    {
+        // Refresh trigger loop
+    }
+
+    private void TriggerExport()
+    {
+        // Export execution trigger
+    }
+}

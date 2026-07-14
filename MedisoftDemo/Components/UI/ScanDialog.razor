@@ -1,0 +1,199 @@
+﻿@inject IJSRuntime JSRuntime
+@inject MedisoftDemo.Services.ScanningManager ScanningManager
+@inject MudBlazor.ISnackbar Snackbar
+@implements IAsyncDisposable
+
+<MudDialog Class="tui-dialog-panel">
+    <DialogContent>
+        <div class="med-dialog-header">Live Optics Capture Feed</div>
+        
+        <div class="p-4">
+            <div class="med-camera-wrap">
+                <video id="med-video-stream" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover; background:#000;"></video>
+                <div class="med-guide-box"></div>
+            </div>
+
+            <div class="text-center mt-2" style="font-size: 0.813rem; color: var(--med-text-muted);">
+                Active Device: <span style="color: var(--med-border-focus); font-weight: 500;">@_activeDeviceLabel</span>
+            </div>
+
+            @if (_isProcessing)
+            {
+                <div class="text-center mt-3" style="color: var(--med-warning); font-weight: 600; font-size: 0.875rem;">
+                    Processing OCR Pipeline... Analyzing Database Indices
+                </div>
+            }
+        </div>
+    </DialogContent>
+    
+    <DialogActions>
+        <div class="px-4 pb-4 d-flex gap-2 justify-content-end w-100">
+            <button class="med-btn med-btn-primary" @onclick="CaptureSnapshot" disabled="@(_activeDeviceLabel == "Optics Unavailable" || _isProcessing)">
+                Capture Frame
+            </button>
+            <button class="med-btn" @onclick="Close" disabled="@_isProcessing">
+                Cancel
+            </button>
+        </div>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] MudBlazor.IMudDialogInstance MudDialog { get; set; } = default!;
+
+    private bool _isProcessing = false;
+    private string _activeDeviceLabel = "Enumerating Optics Array...";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                // Let the MudBlazor modal DOM tree settle completely
+                await Task.Delay(200);
+
+                await JSRuntime.InvokeVoidAsync("eval", @"
+                    window.medisoftOptics = {
+                        stream: null,
+                        start: async function() {
+                            try {
+                                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                                    return 'ERROR: Secure context (HTTPS/Localhost) required, or API blocked by browser privacy settings.';
+                                }
+
+                                // 1. BRAVE SHIELD WORKAROUND: Force a quick raw permission request first.
+                                // This prompts Brave to show the 'Allow Camera' pop-up and completely unlocks the device labels.
+                                const primeStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                                primeStream.getTracks().forEach(track => track.stop());
+
+                                // 2. Labels are now fully visible. Query and filter connected video hardware.
+                                const devices = await navigator.mediaDevices.enumerateDevices();
+                                const videoInputs = devices.filter(d => d.kind === 'videoinput');
+                                
+                                if (videoInputs.length === 0) {
+                                    return 'ERROR: No physical video inputs discovered on this workstation.';
+                                }
+                                
+                                // Apply your exact operational hardware priorities
+                                let matchedDevice = videoInputs.find(d => d.label.toLowerCase().includes('w100'));
+                                if (!matchedDevice) matchedDevice = videoInputs.find(d => d.label.toLowerCase().includes('iriun'));
+                                if (!matchedDevice) matchedDevice = videoInputs[0];
+                                
+                                // High-performance 720p 30fps viewport profile to stop Iriun lag
+                                const constraints = {
+                                    video: {
+                                        deviceId: { exact: matchedDevice.deviceId },
+                                        width: { ideal: 1280, max: 1280 },
+                                        height: { ideal: 720, max: 720 },
+                                        frameRate: { ideal: 30, max: 30 }
+                                    },
+                                    audio: false
+                                };
+                                
+                                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                                this.stream = stream;
+                                
+                                const video = document.getElementById('med-video-stream');
+                                if (video) {
+                                    video.srcObject = stream;
+                                    await video.play().catch(e => console.log('Autoplay handled:', e));
+                                }
+                                
+                                return matchedDevice.label || 'Default Workstation Camera';
+                            } 
+                            catch (err) {
+                                return 'ERROR: Camera access denied. Please click the camera icon in Brave\'s address bar to grant permission.';
+                            }
+                        },
+                        capture: function() {
+                            const video = document.getElementById('med-video-stream');
+                            if (!video) return '';
+                            
+                            const canvas = document.createElement('canvas');
+                            // Upscale the output file snapshot directly to crisp 1080p for the Python OCR step
+                            canvas.width = 1920;
+                            canvas.height = 1080;
+                            
+                            const ctx = canvas.getContext('2d');
+                            ctx.imageSmoothingEnabled = true;
+                            ctx.imageSmoothingQuality = 'high';
+                            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                            
+                            return canvas.toDataURL('image/png').split(',')[1];
+                        },
+                        stop: function() {
+                            if (this.stream) {
+                                this.stream.getTracks().forEach(t => t.stop());
+                                this.stream = null;
+                            }
+                        }
+                    };
+                ");
+
+                // Execute startup and safely handle string-formatted errors from JS
+                string scriptResult = await JSRuntime.InvokeAsync<string>("window.medisoftOptics.start");
+
+                if (scriptResult.StartsWith("ERROR:"))
+                {
+                    Snackbar.Add(scriptResult.Replace("ERROR:", "").Trim(), MudBlazor.Severity.Error);
+                    _activeDeviceLabel = "Optics Unavailable";
+                }
+                else
+                {
+                    _activeDeviceLabel = scriptResult;
+                }
+                
+                StateHasChanged();
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Critical Initialization Failure: {ex.Message}", MudBlazor.Severity.Error);
+                _activeDeviceLabel = "Optics Unavailable";
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task CaptureSnapshot()
+    {
+        if (_isProcessing) return;
+        try
+        {
+            _isProcessing = true;
+            StateHasChanged();
+
+            string base64Data = await JSRuntime.InvokeAsync<string>("window.medisoftOptics.capture");
+            if (string.IsNullOrEmpty(base64Data)) throw new Exception("Capture interface failed to pull valid image data.");
+
+            byte[] imageBytes = Convert.FromBase64String(base64Data);
+            using var stream = new MemoryStream(imageBytes);
+
+            await ScanningManager.ProcessImageStreamAsync(stream, "optics_capture.png");
+            
+            await DisposeCameraAsync();
+            MudDialog.Close(MudBlazor.DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"OCR Engine Exception: {ex.Message}", MudBlazor.Severity.Error);
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+    private async Task Close()
+    {
+        await DisposeCameraAsync();
+        MudDialog.Cancel();
+    }
+
+    private async Task DisposeCameraAsync()
+    {
+        try { await JSRuntime.InvokeVoidAsync("window.medisoftOptics.stop"); } catch { }
+    }
+
+    public async ValueTask DisposeAsync() => await DisposeCameraAsync();
+}

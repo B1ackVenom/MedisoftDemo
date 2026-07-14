@@ -1,0 +1,59 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build output
+bin/
+obj/
+
+# Rider
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Logs
+*.log
+
+# Environment
+.env
+
+# Temporary
+*.tmp
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Publish
+publish/
+
+# Visual Studio
+.vs/
+bin/
+obj/
+*.user
+*.suo
+
+# Python virtual environment
+env/
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Debug images
+debug_*.png
+
+# Logs
+*.log
+
+# Windows
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,15 @@
+﻿@inherits LayoutComponentBase
+
+@* Essential core MudBlazor runtime infrastructure engines *@
+<MudThemeProvider />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+@* Clean, un-styled semantic wrapper.
+   This ensures that the body background styles and terminal grid frames
+   defined in app.css render completely uninterrupted by Material themes.
+*@
+<main>
+    @Body
+</main>

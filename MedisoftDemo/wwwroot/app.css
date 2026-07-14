@@ -1,0 +1,252 @@
+/* ==========================================================================
+   1. CLINICAL LIGHT EMULATION THEME CORE & RESET
+   ========================================================================== */
+:root {
+    --med-bg: #f8fafc; /* Sterile medical light gray backdrop */
+    --med-surface: #ffffff; /* Pristine white dashboard cards */
+    --med-surface-hover: #f1f5f9;
+    --med-border: #e2e8f0; /* Clean structural slate separators */
+    --med-border-focus: #0284c7; /* Medical/Clinical blue selection focus */
+    --med-text-main: #0f172a; /* Ultra-dark charcoal for maximum text clarity */
+    --med-text-muted: #64748b; /* Professional secondary indicator tint */
+    --med-primary: #0ea5e9; /* Surgical blue call-to-actions */
+    --med-success: #10b981; /* Validation success emerald */
+    --med-warning: #f59e0b; /* Warning alert amber */
+    --med-danger: #ef4444; /* Operational alert red */
+    --med-font: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+html, body {
+    background-color: var(--med-bg) !important;
+    color: var(--med-text-main) !important;
+    font-family: var(--med-font) !important;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   2. CLINICAL CONTAINER SHEET CHASSIS
+   ========================================================================== */
+.med-container {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 30px auto;
+    max-width: 1400px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+}
+
+.med-divider {
+    border-top: 1px solid var(--med-border);
+    margin: 18px 0;
+    height: 0;
+    display: block;
+}
+
+/* ==========================================================================
+   3. HEADER & OPERATIONAL MONITOR MODULE
+   ========================================================================== */
+.med-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 4px;
+}
+
+.med-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--med-text-main);
+    letter-spacing: -0.025em;
+}
+
+.med-status-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: rgba(16, 185, 129, 0.08);
+    color: var(--med-success);
+    padding: 6px 14px;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.med-pulse-dot {
+    width: 8px;
+    height: 8px;
+    background-color: var(--med-success);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--med-success);
+}
+
+/* ==========================================================================
+   4. MANAGEMENT NAVIGATION TOOLBAR
+   ========================================================================== */
+.med-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.med-btn {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    color: var(--med-text-main);
+    font-family: var(--med-font);
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s ease;
+    user-select: none;
+}
+
+    .med-btn:hover {
+        background-color: var(--med-surface-hover);
+        border-color: #cbd5e1;
+    }
+
+    .med-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+.med-btn-primary {
+    background-color: var(--med-border-focus);
+    border-color: var(--med-border-focus);
+    color: #ffffff;
+}
+
+    .med-btn-primary:hover {
+        background-color: #0369a1;
+        border-color: #0369a1;
+    }
+
+.med-search-input {
+    margin-left: auto;
+    background-color: var(--med-bg);
+    border: 1px solid var(--med-border);
+    color: var(--med-text-main);
+    font-family: var(--med-font);
+    padding: 8px 14px;
+    border-radius: 6px;
+    outline: none;
+    font-size: 0.875rem;
+    width: 280px;
+    transition: all 0.15s ease;
+}
+
+    .med-search-input:focus {
+        border-color: var(--med-border-focus);
+        background-color: var(--med-surface);
+        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1);
+    }
+
+/* ==========================================================================
+   5. DIAGNOSTIC RESULTS GRID TABLE (FIXING SQUISHED COLUMNS)
+   ========================================================================== */
+.med-section-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--med-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 24px 0 16px 0;
+}
+
+.med-table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--med-border);
+    border-radius: 8px;
+    background-color: var(--med-surface);
+}
+
+.med-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+    .med-table th {
+        background-color: #f8fafc !important;
+        font-weight: 600 !important;
+        color: var(--med-text-muted) !important;
+        padding: 14px 24px !important; /* Generous horizontal padding splits columns safely */
+        border-bottom: 2px solid var(--med-border) !important;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        text-align: left;
+    }
+
+    .med-table td {
+        padding: 16px 24px !important; /* Matches th layout padding exactly */
+        border-bottom: 1px solid var(--med-border) !important;
+        color: var(--med-text-main) !important;
+        vertical-align: middle;
+        white-space: nowrap; /* Restricts text fields from bunching */
+        font-size: 0.875rem;
+    }
+
+    .med-table tbody tr:hover {
+        background-color: #fafafa;
+    }
+
+/* Clinical Status Badges */
+.status-connected {
+    color: var(--med-success);
+    font-weight: 600;
+}
+
+.status-mismatch {
+    color: var(--med-warning);
+    font-weight: 600;
+}
+
+.status-failed {
+    color: var(--med-danger);
+    font-weight: 600;
+}
+
+.med-scan-thumbnail {
+    width: 52px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--med-border);
+    background-color: #f1f5f9;
+}
+
+/* ==========================================================================
+   6. DIALOG POPUP LAYER
+   ========================================================================== */
+.tui-dialog-panel {
+    background-color: var(--med-surface) !important;
+    border: 1px solid var(--med-border) !important;
+    border-radius: 12px !important;
+    color: var(--med-text-main) !important;
+    font-family: var(--med-font) !important;
+    box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.15) !important;
+}
+
+.med-dialog-header {
+    font-size: 1.125rem;
+    font-weight: 700;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--med-border);
+    color: var(--med-text-main);
+}

@@ -1,0 +1,111 @@
+﻿@implements IDisposable
+@inject MedisoftDemo.Services.UIStateService StateService
+
+<style>
+    .med-warning-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0,0,0,0.4);
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(2px);
+    }
+
+    .med-warning-card {
+        background: #ffffff;
+        padding: 24px;
+        border-radius: 8px;
+        max-width: 420px;
+        width: 100%;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        border-top: 6px solid var(--med-warning-severity-color);
+        margin: 16px;
+    }
+
+    .med-warning-header {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+        color: #1a1a1a;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .med-warning-body {
+        font-size: 1rem;
+        margin-bottom: 24px;
+        color: #4a4a4a;
+        white-space: pre-line;
+        line-height: 1.5;
+    }
+
+    .med-warning-footer {
+        text-align: right;
+    }
+
+    .med-warning-btn {
+        padding: 10px 20px;
+        background: var(--med-warning-severity-color);
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+</style>
+
+@if (StateService.ShowWarningDialog)
+{
+    <div class="med-warning-backdrop" style="--med-warning-severity-color: @GetSeverityColor();">
+        <div class="med-warning-card">
+            <div class="med-warning-header">
+                <span>@StateService.WarningTitle</span>
+            </div>
+            <div class="med-warning-body">
+                @StateService.WarningMessage
+            </div>
+            <div class="med-warning-footer">
+                <button class="med-warning-btn" @onclick="Close">OK</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        StateService.OnStateChanged += HandleStateChanged;
+    }
+
+    private void HandleStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void Close()
+    {
+        StateService.CloseWarning();
+    }
+
+    private string GetSeverityColor()
+    {
+        return StateService.WarningSeverity.ToLower() switch
+        {
+            "danger" => "#dc3545",
+            "error" => "#dc3545",
+            "warning" => "#ffc107",
+            _ => "#17a2b8"
+        };
+    }
+
+    public void Dispose()
+    {
+        StateService.OnStateChanged -= HandleStateChanged;
+    }
+}

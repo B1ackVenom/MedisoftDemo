@@ -1,0 +1,66 @@
+﻿@inject MedisoftDemo.Services.UIStateService StateService
+@implements IDisposable
+
+<div class="med-section-title">Today's Medicine Scan History</div>
+
+<div class="med-table-container">
+    <table class="med-table">
+        <thead>
+            <tr>
+                <th>Medicine</th>
+                <th>Batch</th>
+                <th>MFG</th>
+                <th>EXP</th>
+                <th>MRP</th>
+                <th>Product Code</th>
+                <th>Status</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!StateService.ScanHistory.Any())
+            {
+                <tr>
+                    <td colspan="8" style="text-align: center; color: var(--med-text-muted); padding: 32px !important; font-weight: 500;">
+                        NO RECORDS LOGGED FOR TODAY
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var row in StateService.ScanHistory)
+                {
+                    <tr>
+                        <td style="font-weight: 600;">@row.MedicineName</td>
+                        <td>@row.Batch</td>
+                        <td>@row.MfgDate</td>
+                        <td>@row.ExpiryDate</td>
+                        <td style="font-weight: 600;">₹@row.Mrp.ToString("F2")</td>
+                        <td style="font-family: monospace; font-size: 0.9rem;">@row.ProductCode</td>
+                        <td>
+                            <span class="status-@row.Status.ToLower()">● @row.Status</span>
+                        </td>
+                        <td style="color: var(--med-text-muted);">@row.Time</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        StateService.OnStateChanged += HandleStateChanged;
+    }
+
+    private void HandleStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        StateService.OnStateChanged -= HandleStateChanged;
+    }
+}
