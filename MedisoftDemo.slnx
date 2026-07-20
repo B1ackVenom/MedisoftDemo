@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+  </Folder>
   <Project Path="MedisoftDemo.Python/MedisoftDemo.Python.pyproj" Type="888888a0-9f3d-457c-b088-3a5042f75d52" Id="408a59aa-4cc6-4c0d-ad22-c2a2e0cfb0d0">
     <Build Project="false" />
   </Project>

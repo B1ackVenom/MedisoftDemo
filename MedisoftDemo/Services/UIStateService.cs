@@ -25,6 +25,35 @@ namespace MedisoftDemo.Services
         private TaskCompletionSource<MedicineMatchedDetails?>? _selectionTcs;
 
         /// <summary>
+        /// Resets all in-memory UI dashboard components back to their application startup defaults.
+        /// </summary>
+        public void ClearDashboardState()
+        {
+            lock (ScanHistory)
+            {
+                // 1. Clear every row from the results table
+                ScanHistory.Clear();
+            }
+
+            // 2, 5, 6. Clear warning details, error indicators, confidence levels, and validation messages
+            ShowWarningDialog = false;
+            WarningTitle = string.Empty;
+            WarningMessage = string.Empty;
+            WarningSeverity = string.Empty;
+
+            // 3. Clear any active or pending medicine selection matches
+            ShowSelectionDialog = false;
+            PendingMatches = new();
+
+            // 7. Gracefully cancel any unresolved task completion threads safely without crashing application runtimes
+            _selectionTcs?.TrySetResult(null);
+            _selectionTcs = null;
+
+            // Broadcast changes to reset the layout immediately without refreshing the browser window
+            NotifyStateChanged();
+        }
+
+        /// <summary>
         /// Inserts a newly processed scan tuple variables row at the absolute top of the history list.
         /// </summary>
         public void AddScanRecord((string ImageBase64, string MedicineName, string Batch, string MfgDate, string ExpiryDate, decimal Mrp, string ProductCode, string Status, double Confidence, string Time) record)

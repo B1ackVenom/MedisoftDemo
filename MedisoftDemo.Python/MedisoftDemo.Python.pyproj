@@ -24,9 +24,11 @@
   <ItemGroup>
     <Compile Include="api\routes.py" />
     <Compile Include="api\__init__.py" />
+    <Compile Include="config.py" />
     <Compile Include="main.py" />
     <Compile Include="models\dto.py" />
     <Compile Include="models\__init__.py" />
+    <Compile Include="services\cache_service.py" />
     <Compile Include="services\extraction_service.py" />
     <Compile Include="services\normalization_service.py" />
     <Compile Include="services\ocr_service.py" />

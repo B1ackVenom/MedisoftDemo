@@ -38,7 +38,8 @@
 
     private void TriggerRefresh()
     {
-        // Refresh trigger loop
+        // Executes the dashboard in-memory structural state purge logic directly
+        StateService.ClearDashboardState();
     }
 
     private void TriggerExport()
