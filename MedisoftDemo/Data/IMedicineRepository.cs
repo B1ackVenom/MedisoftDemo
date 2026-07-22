@@ -33,5 +33,8 @@ namespace MedisoftDemo.Data
         /// Queries the database using raw text parameters and validates medicine availability via advanced repository workflow rules.
         /// </summary>
         Task<MedicineVerificationResult> GetProductByOcrDataAsync(string batch, decimal mrp, string expiryDateStr);
+
+        // 🟢 NEW: Looks up ProductCode from ProductMaster using MedicineName
+        Task<string?> GetProductCodeByNameAsync(string medicineName);
     }
 }

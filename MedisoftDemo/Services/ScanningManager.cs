@@ -4,6 +4,7 @@ using System.IO;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using MedisoftDemo.Data;
+using MedisoftDemo.Services; // Added for DispatchVerificationService
 using Microsoft.Extensions.Logging;
 
 namespace MedisoftDemo.Services
@@ -14,13 +15,20 @@ namespace MedisoftDemo.Services
         private readonly IMedicineRepository _repository;
         private readonly UIStateService _stateService;
         private readonly ILogger<ScanningManager> _logger;
+        private readonly DispatchVerificationService _dispatchVerification;
 
-        public ScanningManager(IOcrService ocrService, IMedicineRepository repository, UIStateService stateService, ILogger<ScanningManager> logger)
+        public ScanningManager(
+            IOcrService ocrService,
+            IMedicineRepository repository,
+            UIStateService stateService,
+            ILogger<ScanningManager> logger,
+            DispatchVerificationService dispatchVerification)
         {
             _ocrService = ocrService;
             _repository = repository;
             _stateService = stateService;
             _logger = logger;
+            _dispatchVerification = dispatchVerification;
         }
 
         public async Task ProcessImageStreamAsync(Stream imageStream, string fileName)
@@ -38,8 +46,9 @@ namespace MedisoftDemo.Services
                 string productCode = "N/A";
                 string status = "UNKNOWN_PRODUCT";
                 bool shouldInsertRecord = true;
+                bool scanAccepted = false; // 🟢 NEW: Track if DispatchVerification accepted the scan
 
-                // Validation Phase: Before querying SQL verify critical parsed tokens are not blank or obviously invalid
+                // Validation Phase
                 if (string.IsNullOrWhiteSpace(ocr.Batch) || ocr.Batch == "N/A" || ocr.Batch == "ERROR" ||
                     string.IsNullOrWhiteSpace(ocr.ExpDate) || ocr.ExpDate == "N/A" || ocr.ExpDate == "ERROR")
                 {
@@ -61,6 +70,9 @@ namespace MedisoftDemo.Services
                         case VerificationStatus.MATCHED:
                             medicineName = result.Matches[0].ProductName ?? "UNKNOWN PRODUCT";
                             productCode = result.Matches[0].ProductCode ?? "N/A";
+
+                            // 🟢 CHANGE: Capture the result of the verification
+                            scanAccepted = await _dispatchVerification.ProcessScanAsync(medicineName, ocr.Batch, ocr.Mrp, productCode);
                             break;
 
                         case VerificationStatus.MULTIPLE_MATCHES:
@@ -97,22 +109,34 @@ namespace MedisoftDemo.Services
                     }
                 }
 
+                // 🟢 FIX: Only add to scan history if it was accepted, or if it wasn't a MATCHED verification scenario
                 if (shouldInsertRecord)
                 {
-                    string formattingTime = DateTime.Now.ToString("hh:mm tt");
+                    // If it was a MATCHED scan and the verification service rejected it, DO NOT add to history.
+                    if (status == VerificationStatus.MATCHED.ToString() && !scanAccepted)
+                    {
+                        _logger.LogInformation("History entry skipped: Verification service rejected this scan.");
+                        shouldInsertRecord = false;
+                    }
 
-                    _stateService.AddScanRecord((
-                        ImageBase64: ocr.ImageBase64,
-                        MedicineName: medicineName,
-                        Batch: ocr.Batch,
-                        MfgDate: ocr.MfgDate,
-                        ExpiryDate: ocr.ExpDate,
-                        Mrp: ocr.Mrp,
-                        ProductCode: productCode,
-                        Status: status,
-                        Confidence: ocr.Confidence,
-                        Time: formattingTime
-                    ));
+                    // If we still should insert it, add the record
+                    if (shouldInsertRecord)
+                    {
+                        string formattingTime = DateTime.Now.ToString("hh:mm tt");
+
+                        _stateService.AddScanRecord((
+                            ImageBase64: ocr.ImageBase64,
+                            MedicineName: medicineName,
+                            Batch: ocr.Batch,
+                            MfgDate: ocr.MfgDate,
+                            ExpiryDate: ocr.ExpDate,
+                            Mrp: ocr.Mrp,
+                            ProductCode: productCode,
+                            Status: status,
+                            Confidence: ocr.Confidence,
+                            Time: formattingTime
+                        ));
+                    }
                 }
             }
             catch (Exception ex)

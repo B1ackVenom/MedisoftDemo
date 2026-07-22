@@ -1,4 +1,3 @@
-// Program.cs
 using MedisoftDemo.Components;
 using MedisoftDemo.Data;
 using MedisoftDemo.Services;
@@ -25,6 +24,11 @@ builder.Services.AddHttpClient<IOcrService, OcrService>();
 // Register core pipeline automation processors
 builder.Services.AddScoped<ScanningManager>();
 
+// NEW: Register Dispatch Verification Services (CRUCIAL FIX: ALL ARE SINGLETON TO SHARE GLOBAL STATE)
+builder.Services.AddSingleton<DispatchStockService>();
+builder.Services.AddSingleton<SummaryParserService>();
+builder.Services.AddSingleton<DispatchVerificationService>(); // <--- THE IMPORTANT FIX
+
 var app = builder.Build();
 
 // Configure the HTTP pipeline routing context environments
@@ -38,8 +42,37 @@ app.UseHttpsRedirection();
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseAntiforgery();
 app.MapStaticAssets();
+app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
-app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
+// ============================================================
+// 🚀 LOAD THE EXACT DISPATCH FILE IMMEDIATELY ON STARTUP
+// ============================================================
+// Since the services are Singleton, we can resolve them directly 
+// without creating an isolated scope.
+var parser = app.Services.GetRequiredService<SummaryParserService>();
+var verifier = app.Services.GetRequiredService<DispatchVerificationService>();
+var logger = app.Services.GetRequiredService<ILogger<Program>>();
+
+// Exact path you requested
+string path = @"C:\Users\Admin\source\repos\MedisoftDemo\MedisoftDemo\DispatchSummaries\warehouse_dispatch_summary.docx";
+
+if (File.Exists(path))
+{
+    var items = await parser.ParseFileAsync(path);
+    if (items != null && items.Count > 0)
+    {
+        verifier.StartNewSession(items);
+        logger.LogInformation("✅ Loaded {Count} dispatch items directly into the Global Singleton!", items.Count);
+    }
+    else
+    {
+        logger.LogWarning("⚠️ File parsed but returned 0 items.");
+    }
+}
+else
+{
+    logger.LogWarning("⚠️ File not found at: {Path}", path);
+}
+// ============================================================
 
 app.Run();

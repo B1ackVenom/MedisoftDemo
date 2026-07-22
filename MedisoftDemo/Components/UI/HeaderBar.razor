@@ -3,8 +3,77 @@
         <span style="font-size: 1.5rem;">💊</span>
         <span>Medisoft Medicine Scanner</span>
     </div>
-    <div class="med-status-badge">
-        <span class="med-pulse-dot"></span>
-        <span>Connected</span>
+
+    <div style="display: flex; gap: 12px; align-items: center;">
+
+        <!-- 🟢 Green Indicator: Scan Complete -->
+        <div class="med-status-badge" style="
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            background-color: rgba(16, 185, 129, 0.08);
+            color: #10b981;
+            ">
+            <span class="med-pulse-dot" style="
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981;
+            "></span>
+            Scan Complete
+        </div>
+
+        <!-- 🔴 Red Indicator: Stock Shortage -->
+        <div class="med-status-badge" style="
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            background-color: rgba(239, 68, 68, 0.08);
+            color: #ef4444;
+            ">
+            <span class="med-pulse-dot" style="
+            width: 8px;
+            height: 8px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ef4444;
+            "></span>
+            Stock Shortage
+        </div>
+
+        <!-- 🔵 Blue Indicator: Pending -->
+        <div class="med-status-badge" style="
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(14, 165, 233, 0.2);
+            background-color: rgba(14, 165, 233, 0.08);
+            color: #0ea5e9;
+            ">
+            <span class="med-pulse-dot" style="
+            width: 8px;
+            height: 8px;
+            background-color: #0ea5e9;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #0ea5e9;
+            "></span>
+            Pending
+        </div>
+
     </div>
 </div>

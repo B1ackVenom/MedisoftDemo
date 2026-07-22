@@ -179,13 +179,14 @@ html, body {
     border-collapse: collapse !important;
     margin: 0 !important;
     padding: 0 !important;
+    table-layout: fixed !important; /* 🟢 FIXED: Forces exact column alignment */
 }
 
     .med-table th {
         background-color: #f8fafc !important;
-        font-weight: 600 !important;
-        color: var(--med-text-muted) !important;
-        padding: 14px 24px !important; /* Generous horizontal padding splits columns safely */
+        font-weight: 700 !important;
+        color: var(--med-text-main) !important; /* 🟢 FIXED: Dark text instead of muted gray */
+        padding: 14px 24px !important;
         border-bottom: 2px solid var(--med-border) !important;
         text-transform: uppercase;
         font-size: 0.75rem;
@@ -194,12 +195,13 @@ html, body {
     }
 
     .med-table td {
-        padding: 16px 24px !important; /* Matches th layout padding exactly */
+        padding: 16px 24px !important;
         border-bottom: 1px solid var(--med-border) !important;
         color: var(--med-text-main) !important;
         vertical-align: middle;
-        white-space: nowrap; /* Restricts text fields from bunching */
+        /* 🟢 REMOVED: white-space: nowrap; */
         font-size: 0.875rem;
+        text-align: left;
     }
 
     .med-table tbody tr:hover {

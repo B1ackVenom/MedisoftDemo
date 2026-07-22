@@ -1,49 +1,43 @@
-﻿@inject MudBlazor.IDialogService DialogService
-@inject MedisoftDemo.Services.UIStateService StateService
+﻿@inject IDialogService DialogService
+@inject UIStateService StateService
 
-<div class="tui-toolbar">
-    <button class="tui-btn" @onclick="OpenScanDialog">
-        📷 Scan Medicine
+<div class="med-toolbar" style="display: flex; align-items: center; gap: 12px; width: 100%; flex-wrap: wrap;">
+
+    <!-- Scan Button -->
+    <button class="med-btn med-btn-primary" @onclick="OpenScanDialog">
+        <MudIcon Icon="@Icons.Material.Filled.CameraAlt" Class="mr-2" /> Scan Medicine
     </button>
 
-    <button class="tui-btn" @onclick="OpenUploadDialog">
-        📁 Upload Image
+    <!-- Upload Button -->
+    <button class="med-btn med-btn-primary" @onclick="OpenUploadDialog">
+        <MudIcon Icon="@Icons.Material.Filled.CloudUpload" Class="mr-2" /> Upload Image
     </button>
 
-    <button class="tui-btn" @onclick="TriggerRefresh">
-        🔄 Refresh
+    <!-- Spacer to push the refresh button to the right side -->
+    <div style="flex: 1;"></div>
+
+    <!-- Refresh Button (Uses the standard gray med-btn style) -->
+    <button class="med-btn" @onclick="TriggerRefresh" title="Refresh Dashboard">
+        <MudIcon Icon="@Icons.Material.Filled.Refresh" />
     </button>
 
-    <button class="tui-btn" @onclick="TriggerExport">
-        📥 Export
-    </button>
-
-    <input type="text" class="tui-search-box" placeholder="Search..." />
 </div>
 
 @code {
-    // Converted to async Task to support modern MudBlazor dialog execution engines
     private async Task OpenScanDialog()
     {
-        var options = new MudBlazor.DialogOptions { BackgroundClass = "tui-dialog-blur", NoHeader = true };
+        var options = new DialogOptions { BackgroundClass = "tui-dialog-blur", NoHeader = true };
         await DialogService.ShowAsync<ScanDialog>(string.Empty, options);
     }
 
-    // Converted to async Task to support modern MudBlazor dialog execution engines
     private async Task OpenUploadDialog()
     {
-        var options = new MudBlazor.DialogOptions { BackgroundClass = "tui-dialog-blur", NoHeader = true };
+        var options = new DialogOptions { BackgroundClass = "tui-dialog-blur", NoHeader = true };
         await DialogService.ShowAsync<UploadDialog>(string.Empty, options);
     }
 
     private void TriggerRefresh()
     {
-        // Executes the dashboard in-memory structural state purge logic directly
         StateService.ClearDashboardState();
-    }
-
-    private void TriggerExport()
-    {
-        // Export execution trigger
     }
 }

@@ -162,5 +162,28 @@ namespace MedisoftDemo.Data
 
             return result;
         }
+
+        // 🟢 NEW Implementation
+        public async Task<string?> GetProductCodeByNameAsync(string medicineName)
+        {
+            try
+            {
+                using var connection = new SqlConnection(_connectionString);
+                await connection.OpenAsync();
+
+                string query = @"SELECT TOP 1 ProductCode FROM ProductMaster WHERE ProductName = @ProductName";
+
+                using var command = new SqlCommand(query, connection);
+                command.Parameters.Add("@ProductName", SqlDbType.NVarChar, 200).Value = medicineName;
+
+                var result = await command.ExecuteScalarAsync();
+                return result?.ToString();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to fetch ProductCode for Medicine Name: {Name}", medicineName);
+                return null;
+            }
+        }
     }
 }
