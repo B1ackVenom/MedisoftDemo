@@ -3,11 +3,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from concurrent.futures import ProcessPoolExecutor
 import multiprocessing
+import logging
 
 from api.routes import router
 from services.cache_service import ImageCache
 from services.ocr_service import OCRService
 from config import CACHE_MAX_SIZE
+
+logger = logging.getLogger("medisoft")
 
 app = FastAPI(
     title="Medisoft OCR API",

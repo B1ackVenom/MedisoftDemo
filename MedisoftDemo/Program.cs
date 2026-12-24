@@ -53,8 +53,10 @@ var parser = app.Services.GetRequiredService<SummaryParserService>();
 var verifier = app.Services.GetRequiredService<DispatchVerificationService>();
 var logger = app.Services.GetRequiredService<ILogger<Program>>();
 
-// Exact path you requested
-string path = @"C:\Users\Admin\source\repos\MedisoftDemo\MedisoftDemo\DispatchSummaries\warehouse_dispatch_summary.docx";
+var dispatchFile = builder.Configuration["Dispatch:SummaryFile"];
+var path = !string.IsNullOrWhiteSpace(dispatchFile)
+    ? Path.GetFullPath(dispatchFile)
+    : Path.Combine(app.Environment.ContentRootPath, "DispatchSummaries", "warehouse_dispatch_summary.docx");
 
 if (File.Exists(path))
 {
