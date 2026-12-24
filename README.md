@@ -14,8 +14,6 @@
 
 Manual medicine verification is slow and vulnerable to wrong-batch dispatch, expired stock, inventory mismatches, and transcription errors. MedisoftOCR reduces that risk by turning a medicine label into a structured, validated dispatch decision.
 
-Typical interview explanation:
-
 > “I built a full-stack system that captures a medicine package, extracts batch, manufacturing date, expiry date, and MRP, validates it against SQL Server inventory, and only increments the dispatch tray after the complete verification succeeds.”
 
 ## Key capabilities
